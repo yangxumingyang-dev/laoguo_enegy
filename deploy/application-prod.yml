@@ -1,0 +1,40 @@
+# 生产环境配置覆盖（通过 --spring.config.additional-location 加载）
+# 修改后请重启服务：systemctl restart iot-data-handle
+
+mqtt:
+  broker-url: tcp://127.0.0.1:1883
+  client-id: iot-data-handle-service
+  username: ""
+  password: ""
+  default-qos: 1
+  connection-timeout: 30
+  keep-alive-interval: 60
+  automatic-reconnect: true
+  clean-session: true
+  subscribe-topics: iot/+/+/report
+
+tsdb:
+  host: 127.0.0.1
+  port: 6041
+  node-urls:
+    - 127.0.0.1:6041
+  username: root
+  password: taosdata
+  database-name: energy
+  data-keep-days: 3650
+  connection:
+    async-write: stmt
+    batch-size: 10000
+    cache-size: 100000
+    write-thread-num: 5
+    auto-reconnect: true
+    message-timeout: 5000
+    copy-data: false
+    strict-check: false
+
+logging:
+  level:
+    root: INFO
+    com.unicom.iotdatahandleservice: INFO
+  file:
+    name: /var/log/energy-management/iot-data-handle.log

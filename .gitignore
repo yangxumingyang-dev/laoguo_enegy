@@ -1,0 +1,40 @@
+# ---- Maven / build outputs ----
+target/
+**/target/
+*.jar
+*.war
+*.tar
+*.zip
+!iot-data-handle-service/.mvn/wrapper/maven-wrapper.jar
+
+# ---- IDE metadata ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+
+# ---- OS junk ----
+.DS_Store
+Thumbs.db
+
+# ---- Java / Spring Boot runtime ----
+*.class
+hs_err_pid*.log
+replay_pid*.log
+
+# ---- Logs ----
+*.log
+logs/
+
+# ---- Local secrets / deploy convenience scripts (contain passwords/host fingerprints) ----
+deploy/local/
+deploy/local/**
+
+# ---- Misc temp files we created during debugging ----
+plink-help.txt
+tar-list.txt
+
+# ---- Generated docs (keep markdown source) ----
+# (none)

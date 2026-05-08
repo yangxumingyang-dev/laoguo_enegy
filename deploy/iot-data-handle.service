@@ -1,0 +1,27 @@
+[Unit]
+Description=Energy Management - IoT Data Handle Service
+After=network-online.target taosd.service taosadapter.service emqx.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=energyapp
+Group=energyapp
+WorkingDirectory=/opt/energy-management
+ExecStart=/usr/bin/java \
+  -Xms512m -Xmx1536m \
+  -XX:+UseG1GC \
+  -XX:MaxGCPauseMillis=200 \
+  -Dfile.encoding=UTF-8 \
+  -Duser.timezone=Asia/Shanghai \
+  -jar /opt/energy-management/iot-data-handle-service.jar \
+  --spring.config.additional-location=file:/opt/energy-management/application.yml
+Restart=on-failure
+RestartSec=5
+SuccessExitStatus=143
+LimitNOFILE=65535
+StandardOutput=append:/var/log/energy-management/app.log
+StandardError=append:/var/log/energy-management/app.err.log
+
+[Install]
+WantedBy=multi-user.target

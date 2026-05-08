@@ -1,0 +1,30 @@
+mqtt:
+  broker-url: tcp://localhost:1883
+  client-id: iot-data-handle-service # ?????ID??
+  username: # ?????????
+  password:
+  default-qos: 1
+  connection-timeout: 30
+  keep-alive-interval: 60
+  automatic-reconnect: true
+  clean-session: true
+  subscribe-topics: test/topic # ??????????????
+
+tsdb:
+  host: 127.0.0.1
+  port: 6041
+  node-urls:
+    - 127.0.1.1:6041
+  username: root
+  password: taosdata
+  database-name: demo
+  data-keep-days: 3650
+  connection:
+    async-write: stmt
+    batch-size: 10000
+    cache-size: 100000
+    write-thread-num: 5
+    auto-reconnect: true
+    message-timeout: 5000
+    copy-data: false
+    strict-check: false

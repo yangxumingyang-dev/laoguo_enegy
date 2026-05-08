@@ -1,0 +1,54 @@
+================================================================================
+关闭 RunnerTest 启动自压测的两种方案（部署到 2C4G 服务器时强烈建议关闭）
+================================================================================
+
+--------------------------------------------------------------------------------
+方案 A（最简单，推荐）：注释掉 DeviceDataServiceRunner 调用
+--------------------------------------------------------------------------------
+文件：iot-data-handle-service/src/main/java/com/unicom/iotdatahandleservice/starter/runner/DeviceDataServiceRunner.java
+
+把这一行注释掉即可：
+
+    @Override
+    public void run(ApplicationArguments args) throws InterruptedException {
+        // runnerTest.runTest();   <-- 部署生产时注释这行
+    }
+
+效果：
+- 应用启动后不会自动注册 1000 设备、不会每秒生成 2000 条 BATCH_REPORT
+- MainCycle、SysCmdMsgHandler、RealtimeMsgHandler 等核心链路依然就绪
+- 你通过外部消息（HTTP/MQTT 接入或其他方式）进入即可
+
+--------------------------------------------------------------------------------
+方案 B（可保留，按开关动态启用）：把 runTest() 用 @ConditionalOnProperty 控制
+--------------------------------------------------------------------------------
+1) DeviceDataServiceRunner 改为：
+
+    @Component
+    @ConditionalOnProperty(name = "app.run-test", havingValue = "true")
+    public class DeviceDataServiceRunner implements ApplicationRunner {
+        @Resource RunnerTest runnerTest;
+        @Override
+        public void run(ApplicationArguments args) throws InterruptedException {
+            runnerTest.runTest();
+        }
+    }
+
+2) 默认 application.yml 里不写 app.run-test，
+   生产 application-prod.yml 里也不写。
+   仅本地开发时 application-dev.yml 加：
+       app:
+         run-test: true
+
+这样默认就关闭，本地需要时显式打开。
+
+--------------------------------------------------------------------------------
+方案 C（保留压测但调小规模）：把设备数和频率降一下
+--------------------------------------------------------------------------------
+文件：iot-data-handle-service/src/main/java/com/unicom/iotdatahandleservice/starter/runner/RunnerTest.java
+
+修改字段：
+    int DevNum = 10;            // 1000 -> 10
+    int RealtimeMsgNum = 50;    // 2000 -> 50
+
+这样自压测仍能跑，但 4G 内存可承受。
